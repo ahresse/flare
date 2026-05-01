@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flare"
+version = "0.1.0"
+description = "Automated validation framework for Intel VA-API and QuickSync encoders on Ubuntu"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Flare Maintainers" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+flare = "flare.cli:main"
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+
+[tool.pylint.main]
+# Tests use deliberate patterns (local imports, protected access, no docstrings)
+# that would produce noisy false positives if linted the same as source code.
+ignore-paths = ["^tests/.*$"]
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint.design]
+# Encoder CLI and engine functions are intentionally dense; raise thresholds
+# to values that flag genuine problems without blocking normal feature work.
+max-args = 8
+max-attributes = 12
+max-locals = 25
+max-branches = 20
+max-statements = 80
+max-positional-arguments = 8
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["flare*"]

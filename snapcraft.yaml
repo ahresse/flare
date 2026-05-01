@@ -1,0 +1,54 @@
+name: flare
+base: core24
+version: '0.1.0'
+summary: Validate Intel VA-API and QuickSync encoders on Ubuntu
+description: |
+  Flare is an automated validation framework for Intel hardware encoders.
+  It drives FFmpeg and GStreamer pipelines, parses hardware availability,
+  and computes PSNR and SSIM quality metrics after each encode run.
+grade: stable
+confinement: strict
+license: Apache-2.0
+platforms:
+  amd64:
+
+apps:
+  flare:
+    command: bin/flare
+    plugs:
+      - home
+      - network
+      - hardware-observe
+      - opengl
+      - removable-media
+      - gpu-2404
+    environment:
+      LIBVA_DRIVER_NAME: iHD
+      LIBVA_DRIVERS_PATH: "$SNAP/gpu-2404/usr/lib/x86_64-linux-gnu/dri:$SNAP/usr/lib/x86_64-linux-gnu/dri"
+      GST_PLUGIN_PATH: "$SNAP/usr/lib/x86_64-linux-gnu/gstreamer-1.0"
+      LD_LIBRARY_PATH: "$SNAP/gpu-2404/usr/lib/x86_64-linux-gnu:$SNAP/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH"
+
+plugs:
+  gpu-2404:
+    interface: content
+    target: $SNAP/gpu-2404
+    default-provider: mesa-2404
+
+parts:
+  flare:
+    plugin: python
+    source: .
+    python-requirements: []
+    stage-packages:
+      - ffmpeg
+      - gstreamer1.0-tools
+      - gstreamer1.0-vaapi
+      - gstreamer1.0-plugins-base
+      - gstreamer1.0-plugins-good
+      - gstreamer1.0-plugins-bad
+      - intel-media-va-driver
+      - libdrm2
+      - libvpl2
+      - libva-drm2
+      - libva2
+      - vainfo
